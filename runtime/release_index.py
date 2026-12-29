@@ -1,5 +1,7 @@
 import json
+
 from runtime.paths import DATA
+
 
 def load_index():
     index = DATA / "releases.json"

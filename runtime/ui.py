@@ -1,6 +1,6 @@
 import subprocess
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import messagebox, ttk
 
 from runtime.bootstrap import bootstrap
 from runtime.installer import install
