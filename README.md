@@ -2,8 +2,8 @@
 
 [![ci](https://github.com/MKaganUlker/offline-release-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/MKaganUlker/offline-release-manager/actions/workflows/ci.yml)
 
-Publish and run versioned Windows executables on machines without network access, such as lab
-or industrial PCs. The developer publishes a bundle; the user only opens a launcher.
+Publish and run versioned Windows executables on machines without network access, such as
+industrial PCs. The developer publishes a bundle; the user only opens a launcher.
 Python standard library only.
 
 ```

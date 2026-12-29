@@ -107,7 +107,7 @@ The runtime:
 ## Intended Use Cases
 
 - Offline or air-gapped systems
-- Lab / industrial software
+- Industrial software
 - Controlled internal tools
 - Regulated environments
 
