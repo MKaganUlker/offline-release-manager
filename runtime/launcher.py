@@ -1,10 +1,11 @@
-import subprocess
 import shutil
-from runtime.logger import get_logger
+import subprocess
+
 from runtime.bootstrap import bootstrap
-from runtime.release_index import load_index
 from runtime.installer import install
+from runtime.logger import get_logger
 from runtime.paths import CACHE
+from runtime.release_index import load_index
 
 log = get_logger("launcher")
 
@@ -14,13 +15,13 @@ def pick_release(releases):
     Pick exactly one release to run.
 
     Rules:
-    1) If exactly one release is marked as recommended → use it
+    1) If exactly one release is marked make_default → use it
     2) Otherwise → use highest semantic version
     """
 
-    recommended = [r for r in releases if r.get("recommended") is True]
-    if len(recommended) == 1:
-        return recommended[0]
+    defaults = [r for r in releases if r.get("make_default") is True]
+    if len(defaults) == 1:
+        return defaults[0]
 
     def version_key(r):
         return tuple(map(int, r["version"].split(".")))
@@ -59,7 +60,7 @@ def launch():
     app_dir = install(version)
 
     log.info(f"Executing app.exe from {app_dir}")
-    subprocess.Popen(str(app_dir / "app.exe"), shell=True)
+    subprocess.Popen([str(app_dir / "app.exe")])
 
 
 if __name__ == "__main__":

@@ -1,14 +1,12 @@
+import subprocess
 import tkinter as tk
 from tkinter import ttk, messagebox
 
 from runtime.bootstrap import bootstrap
-from runtime.release_index import load_index
 from runtime.installer import install
+from runtime.launcher import clean_cache_except, pick_release
 from runtime.logger import get_logger
-from runtime.paths import CACHE
-
-import subprocess
-import shutil
+from runtime.release_index import load_index
 
 log = get_logger("ui")
 
@@ -66,12 +64,11 @@ class LauncherUI:
 
         self.listbox.delete(0, tk.END)
 
-        default_index = 0
+        default_index = self.releases.index(pick_release(self.releases))
         for i, r in enumerate(self.releases):
             label = r["version"]
-            if r.get("recommended"):
-                label += "  (recommended)"
-                default_index = i
+            if i == default_index:
+                label += "  (default)"
             self.listbox.insert(tk.END, label)
 
         self.listbox.select_set(default_index)
@@ -98,17 +95,10 @@ class LauncherUI:
         if not version:
             return
 
-        # Remove other cached versions
-        for d in CACHE.iterdir():
-            if d.is_dir() and d.name != version:
-                shutil.rmtree(d)
-
         try:
+            clean_cache_except(version)
             app_dir = install(version)
-            subprocess.Popen(
-                str(app_dir / "app.exe"),
-                shell=True
-            )
+            subprocess.Popen([str(app_dir / "app.exe")])
         except Exception as e:
             messagebox.showerror("Launch failed", str(e))
 

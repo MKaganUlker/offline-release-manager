@@ -1,65 +1,50 @@
 # Offline Release System
 
-A **developer-controlled, offline-first release and launch system**
-for distributing and running versioned executables in controlled environments.
-End users can execute approved software versions but **cannot install, modify, or publish releases**.
+[![ci](https://github.com/MKaganUlker/offline-release-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/MKaganUlker/offline-release-manager/actions/workflows/ci.yml)
 
----
+Publish and run versioned Windows executables on machines without network access, such as lab
+or industrial PCs. The developer publishes a bundle; the user only opens a launcher.
+Python standard library only.
 
-## Problem Statement
+```
+app.exe + release.json --publish--> release_bundle/ --launcher--> verify SHA-256 --> run
+        developer                   (copied by hand)                   user
+```
 
-In environments such as laboratories, internal tooling, or regulated systems:
+## Behaviour
 
-- Users must not install or update software manually
-- Multiple application versions may need to coexist
-- Rollback must be immediate and reliable
-- Systems may operate without network access
-- Human error must be actively prevented
+| Concern | How it is handled |
+|---|---|
+| Released versions change | Publishing an existing version number is refused |
+| Corrupt package | Unpacked to a staging folder and moved into place only if its SHA-256 matches |
+| File changed after install | The cached executable is verified again on every launch |
+| Which version runs | The one marked `make_default`, otherwise the highest version number |
+| Stale versions | Other cached versions are removed before launch |
+| Rollback | Older packages stay in the bundle and can be chosen in the launcher window |
 
-This project addresses these constraints by enforcing a strict separation between:
-- **Release creation** — performed exclusively by developers
-- **Release execution** — performed exclusively through a controlled launcher
+The checksum travels inside the package, so it detects corruption and accidental changes. It is
+not a signature and does not stop someone who can rebuild the package.
 
----
+## Use
 
-## Design Principles
-
-- End users interact only with a launcher
-- Developers are the sole publishers of releases
-- All releases are immutable and explicitly versioned
-- Executables are integrity-verified before launch
-- Stale or unintended versions cannot execute silently
-
----
-
-## Repository Layout
-
-- dev/ Developer-only release tooling
-- runtime/ End-user launcher runtime
-- release_bundle/ Published release artifacts (generated, read-only)
-- docs/ System design and behavior documentation
-
-
----
-
-## Developer Workflow
-
-1. Place the final executable at:
-
-- dev/release_input/app.exe
-
-
-3. Publish the release:
+Put your program at `dev/release_input/app.exe`, set the version in
+`dev/release_input/release.json`, then from the repository root:
 
 ```bash
-python dev/publish_release.py
+python dev/publish_release.py      # writes release_bundle/
+python -m runtime.ui               # launcher window with version list and notes
+python -m runtime.launcher         # or start the default version directly
+```
 
-This generates a release bundle:
+Ship `runtime/` and `release_bundle/` together.
 
-release_bundle/
-├─ releases.json
-└─ packages/
-   └─ app_<version>.zip
+## Test
 
-The resulting bundle is distributed together with the launcher.
+```bash
+pip install -e ".[dev]"
+pytest -q
+```
 
+The tests publish, import, install and tamper with releases in temporary folders.
+
+More detail: [docs/overview.md](docs/overview.md)

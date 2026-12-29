@@ -1,6 +1,5 @@
 {
-    "version": "1.0.2",
-    "notes": "Initial release +2",
-    "make_default": true
-  }
-  
+  "version": "1.0.0",
+  "notes": "First release",
+  "make_default": true
+}

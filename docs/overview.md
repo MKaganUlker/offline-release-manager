@@ -88,7 +88,7 @@ The runtime:
 2. Runtime bootstraps the release bundle into user space
 3. Available releases are loaded from `releases.json`
 4. One release is selected deterministically
-5. Cached versions are cleaned to avoid stale execution
+5. Other cached versions are removed
 6. Selected version is installed and verified
 7. `app.exe` is launched
 
@@ -97,7 +97,7 @@ The runtime:
 ## Key Guarantees
 
 - End users cannot publish releases
-- Old versions cannot be executed silently
+- An old version runs only if it is the default or the user selects it
 - Corrupted artifacts are never launched
 - Only one version runs at a time
 - No manual setup steps are required

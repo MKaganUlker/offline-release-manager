@@ -1,9 +1,9 @@
-import json
 import hashlib
-import zipfile
-import shutil
-from pathlib import Path
+import json
 import re
+import shutil
+import zipfile
+from pathlib import Path
 
 INPUT = Path("dev/release_input")
 BUNDLE = Path("release_bundle")
@@ -63,6 +63,9 @@ def publish():
     index["releases"] = [
         r for r in index["releases"] if r["version"] != version
     ]
+    if release.get("make_default"):
+        for r in index["releases"]:
+            r["make_default"] = False
     index["releases"].insert(0, release)
 
     INDEX.write_text(json.dumps(index, indent=2), encoding="utf-8")

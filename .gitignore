@@ -41,3 +41,7 @@ release_bundle/
 # Temporary files
 # ==============================
 _tmp/
+
+# The executable to publish is supplied by the developer
+dev/release_input/app.exe
+
